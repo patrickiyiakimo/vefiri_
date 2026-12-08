@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ProductPhotoInquiryType;
+use App\Services\CloudinaryProductImages;
 use Database\Factories\ProductPhotoInquiryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,6 +39,10 @@ class ProductPhotoInquiry extends Model
 
     public function imageUrl(): string
     {
+        if (CloudinaryProductImages::isManagedPath($this->image_path)) {
+            return CloudinaryProductImages::deliveryUrl((string) $this->image_path);
+        }
+
         $diskName = (string) config('filesystems.product_images_disk', 'public');
         $disk = Storage::disk($diskName);
 
