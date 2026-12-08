@@ -44,11 +44,15 @@
             <form
                 method="POST"
                 action="{{ route('product-photo-inquiries.store') }}"
-                enctype="multipart/form-data"
                 data-photo-inquiry-form
+                data-cloudinary-inquiry-form
+                data-cloudinary-signature-url="{{ route('product-photo-inquiries.signature') }}"
                 class="mt-5 space-y-3"
             >
                 @csrf
+                <input type="hidden" name="image_token" value="" data-cloudinary-token>
+                <input type="hidden" name="image_version" value="" data-cloudinary-version>
+                <input type="hidden" name="image_signature" value="" data-cloudinary-signature>
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div>
@@ -118,13 +122,15 @@
                     <input
                         id="photo-inquiry-image"
                         type="file"
-                        name="image"
                         accept="image/jpeg,image/png,image/webp"
+                        data-photo-inquiry-file
                         required
                         class="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink outline-none transition file:mr-3 file:rounded-full file:bg-brand-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-brand-700 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10"
                     >
-                    <p class="mt-1 text-[11px] text-muted">JPG, PNG or WebP, up to 4 MB.</p>
+                    <p class="mt-1 text-[11px] text-muted">JPG, PNG or WebP, up to 4 MB. Uploaded directly to our CDN.</p>
+                    <p data-cloudinary-inquiry-status class="mt-1 hidden text-[11px] font-semibold text-choice-dark"></p>
                     <p data-photo-inquiry-error="image" class="mt-1 hidden text-[11px] text-[#b42318]"></p>
+                    <p data-photo-inquiry-error="image_token" class="mt-1 hidden text-[11px] text-[#b42318]"></p>
                 </div>
 
                 <div>

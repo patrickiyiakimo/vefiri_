@@ -33,6 +33,9 @@ Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index'
 Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('pages.privacy');
 Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('pages.terms');
 Route::get('/returns-and-refunds', [PageController::class, 'returns'])->name('pages.returns');
+Route::post('/product-photo-inquiries/signature', [ProductPhotoInquiryController::class, 'signature'])
+    ->middleware('throttle:30,1')
+    ->name('product-photo-inquiries.signature');
 Route::post('/product-photo-inquiries', [ProductPhotoInquiryController::class, 'store'])->name('product-photo-inquiries.store');
 
 Route::post('/webhooks/paystack', PaystackWebhookController::class)

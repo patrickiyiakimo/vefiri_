@@ -21,57 +21,28 @@ final class CloudinaryProductImages
 
     public function signUpload(int $vendorId): array
     {
-        $this->ensureConfigured();
-
-        $token = (string) Str::uuid();
-        $publicId = $this->publicId($vendorId);
-        $timestamp = now()->timestamp;
-        $signature = $this->sign([
-            'public_id' => $publicId,
-            'timestamp' => (string) $timestamp,
-        ]);
-
-        Cache::put(
-            $this->cacheKey($token),
-            ['vendor_id' => $vendorId, 'public_id' => $publicId],
-            now()->addMinutes((int) config('services.cloudinary.signature_ttl_minutes', 55)),
+        return $this->signUploadIntent(
+            $this->productPublicId($vendorId),
+            ['type' => 'vendor_product', 'vendor_id' => $vendorId],
         );
+    }
 
-        return [
-            'token' => $token,
-            'url' => $this->endpoint('image/upload'),
-            'publicId' => $publicId,
-            'apiKey' => (string) config('services.cloudinary.key'),
-            'timestamp' => $timestamp,
-            'signature' => $signature,
-        ];
+    public function signProductInquiryUpload(): array
+    {
+        return $this->signUploadIntent(
+            $this->inquiryPublicId(),
+            ['type' => 'product_inquiry'],
+        );
     }
 
     public function verifyUpload(string $token, int $version, string $signature, int $vendorId): string
     {
-        $this->ensureConfigured();
+        return $this->verifyUploadIntent($token, $version, $signature, 'vendor_product', $vendorId);
+    }
 
-        $intent = Cache::pull($this->cacheKey($token));
-
-        if (! is_array($intent) || ($intent['vendor_id'] ?? null) !== $vendorId) {
-            throw ValidationException::withMessages([
-                'image_token' => 'This image upload has expired. Please choose the image again.',
-            ]);
-        }
-
-        $publicId = (string) ($intent['public_id'] ?? '');
-        $expected = $this->sign([
-            'public_id' => $publicId,
-            'version' => (string) $version,
-        ]);
-
-        if (! hash_equals($expected, $signature)) {
-            throw ValidationException::withMessages([
-                'image_signature' => 'The uploaded image could not be verified. Please choose the image again.',
-            ]);
-        }
-
-        return $publicId;
+    public function verifyProductInquiryUpload(string $token, int $version, string $signature): string
+    {
+        return $this->verifyUploadIntent($token, $version, $signature, 'product_inquiry', null);
     }
 
     public static function isManagedPath(?string $path): bool
@@ -80,7 +51,8 @@ final class CloudinaryProductImages
             return false;
         }
 
-        return str_starts_with($path, self::prefix().'/');
+        return str_starts_with($path, self::productPrefix().'/')
+            || str_starts_with($path, self::inquiryPrefix().'/');
     }
 
     public static function deliveryUrl(string $publicId): string
@@ -137,6 +109,67 @@ final class CloudinaryProductImages
         }
     }
 
+    private function signUploadIntent(string $publicId, array $intent): array
+    {
+        $this->ensureConfigured();
+
+        $token = (string) Str::uuid();
+        $timestamp = now()->timestamp;
+        $signature = $this->sign([
+            'public_id' => $publicId,
+            'timestamp' => (string) $timestamp,
+        ]);
+
+        Cache::put(
+            $this->cacheKey($token),
+            [...$intent, 'public_id' => $publicId],
+            now()->addMinutes((int) config('services.cloudinary.signature_ttl_minutes', 55)),
+        );
+
+        return [
+            'token' => $token,
+            'url' => $this->endpoint('image/upload'),
+            'publicId' => $publicId,
+            'apiKey' => (string) config('services.cloudinary.key'),
+            'timestamp' => $timestamp,
+            'signature' => $signature,
+        ];
+    }
+
+    private function verifyUploadIntent(
+        string $token,
+        int $version,
+        string $signature,
+        string $expectedType,
+        ?int $vendorId,
+    ): string {
+        $this->ensureConfigured();
+
+        $intent = Cache::pull($this->cacheKey($token));
+
+        if (! is_array($intent)
+            || ($intent['type'] ?? null) !== $expectedType
+            || ($vendorId !== null && ($intent['vendor_id'] ?? null) !== $vendorId)) {
+            throw ValidationException::withMessages([
+                'image_token' => 'This image upload has expired. Please choose the image again.',
+            ]);
+        }
+
+        $publicId = (string) ($intent['public_id'] ?? '');
+        $expected = $this->sign([
+            'public_id' => $publicId,
+            'version' => (string) $version,
+        ]);
+
+        if (! hash_equals($expected, $signature)) {
+            throw ValidationException::withMessages([
+                'image_signature' => 'The uploaded image could not be verified. Please choose the image again.',
+            ]);
+        }
+
+        return $publicId;
+    }
+
     private function ensureConfigured(): void
     {
         if (! $this->isConfigured()) {
@@ -146,14 +179,24 @@ final class CloudinaryProductImages
         }
     }
 
-    private function publicId(int $vendorId): string
+    private function productPublicId(int $vendorId): string
     {
-        return self::prefix().'/'.$vendorId.'/'.Str::uuid();
+        return self::productPrefix().'/'.$vendorId.'/'.Str::uuid();
     }
 
-    private static function prefix(): string
+    private function inquiryPublicId(): string
+    {
+        return self::inquiryPrefix().'/'.Str::uuid();
+    }
+
+    private static function productPrefix(): string
     {
         return trim((string) config('services.cloudinary.public_id_prefix', 'cloudinary/vendor-products'), '/');
+    }
+
+    private static function inquiryPrefix(): string
+    {
+        return trim((string) config('services.cloudinary.inquiry_public_id_prefix', 'cloudinary/product-inquiries'), '/');
     }
 
     private function cacheKey(string $token): string
