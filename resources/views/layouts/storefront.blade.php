@@ -81,7 +81,7 @@
         type="button"
         data-back-to-top
         aria-label="Back to top"
-        class="fixed bottom-4 left-4 right-auto z-30 hidden size-10 items-center justify-center rounded-full border border-line bg-white text-ink shadow-float transition hover:-translate-y-0.5 hover:text-brand-600 sm:right-4 sm:left-auto sm:size-11"
+        class="fixed bottom-4 left-4 z-30 hidden size-10 items-center justify-center rounded-full bg-gradient-to-r from-brand-600 to-[#ff8a00] text-white shadow-[0_6px_18px_-8px_rgba(240,68,0,0.8)] transition hover:-translate-y-0.5 hover:brightness-105 sm:size-11"
     >
         <x-ui.icon name="chevron-up" class="size-5" />
     </button>
