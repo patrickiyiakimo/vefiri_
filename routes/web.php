@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductPhotoInquiryController as AdminProductPhotoInquiryController;
@@ -95,6 +96,20 @@ Route::middleware(['auth', 'vendor'])
         Route::get('/premium', [VendorPremiumController::class, 'show'])->name('premium.show');
         Route::post('/premium', [VendorPremiumController::class, 'store'])->name('premium.store');
         Route::get('/premium/callback', [VendorPremiumController::class, 'callback'])->name('premium.callback');
+    });
+
+Route::middleware('guest')
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function (): void {
+        Route::get('/login', [AdminAuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [AdminAuthController::class, 'login'])
+            ->middleware('throttle:20,1')
+            ->name('login.store');
+        Route::get('/register', [AdminAuthController::class, 'showRegister'])->name('register');
+        Route::post('/register', [AdminAuthController::class, 'register'])
+            ->middleware('throttle:5,1')
+            ->name('register.store');
     });
 
 Route::middleware(['auth', 'admin'])

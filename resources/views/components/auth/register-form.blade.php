@@ -1,9 +1,15 @@
 @props([
     'prefix' => 'register',
     'context' => 'modal',
+    'action' => null,
+    'submitLabel' => 'Create account',
+    'loginUrl' => null,
+    'showLoginLink' => true,
 ])
 
 @php
+    $action ??= route('register.store');
+    $loginUrl ??= route('login');
     $nameError = $errors->first('name');
     $emailError = $errors->first('email');
     $passwordError = $errors->first('password');
@@ -11,7 +17,7 @@
 
 <form
     method="POST"
-    action="{{ route('register.store') }}"
+    action="{{ $action }}"
     data-auth-form
     class="space-y-4"
 >
@@ -84,15 +90,17 @@
     <p data-auth-error="general" class="hidden rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-700"></p>
 
     <x-buttons.primary type="submit" data-auth-submit class="w-full">
-        <span data-auth-submit-label>Create account</span>
+        <span data-auth-submit-label>{{ $submitLabel }}</span>
     </x-buttons.primary>
 
-    <p class="text-center text-xs text-muted">
-        Already have an account?
-        @if ($context === 'page')
-            <a href="{{ route('login') }}" class="font-semibold text-brand-600 transition hover:text-brand-700">Sign in</a>
-        @else
-            <button type="button" data-auth-tab="login" class="font-semibold text-brand-600 transition hover:text-brand-700">Sign in</button>
-        @endif
-    </p>
+    @if ($showLoginLink)
+        <p class="text-center text-xs text-muted">
+            Already have an account?
+            @if ($context === 'page')
+                <a href="{{ $loginUrl }}" class="font-semibold text-brand-600 transition hover:text-brand-700">Sign in</a>
+            @else
+                <button type="button" data-auth-tab="login" class="font-semibold text-brand-600 transition hover:text-brand-700">Sign in</button>
+            @endif
+        </p>
+    @endif
 </form>

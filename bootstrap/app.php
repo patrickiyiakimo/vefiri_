@@ -26,6 +26,10 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureAccountIsActive::class,
         ]);
 
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin*')
+            ? route('admin.login')
+            : route('login'));
+
         $middleware->validateCsrfTokens(except: [
             'webhooks/paystack',
         ]);

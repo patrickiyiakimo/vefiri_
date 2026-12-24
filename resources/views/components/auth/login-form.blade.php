@@ -1,16 +1,22 @@
 @props([
     'prefix' => 'login',
     'context' => 'modal',
+    'action' => null,
+    'submitLabel' => 'Sign in',
+    'registerUrl' => null,
+    'showRegisterLink' => true,
 ])
 
 @php
+    $action ??= route('login.store');
+    $registerUrl ??= route('register');
     $emailError = $errors->first('email');
     $passwordError = $errors->first('password');
 @endphp
 
 <form
     method="POST"
-    action="{{ route('login.store') }}"
+    action="{{ $action }}"
     data-auth-form
     class="space-y-4"
 >
@@ -51,15 +57,17 @@
     <p data-auth-error="general" class="hidden rounded-xl bg-brand-50 px-3 py-2 text-xs text-brand-700"></p>
 
     <x-buttons.primary type="submit" data-auth-submit class="w-full">
-        <span data-auth-submit-label>Sign in</span>
+        <span data-auth-submit-label>{{ $submitLabel }}</span>
     </x-buttons.primary>
 
-    <p class="text-center text-xs text-muted">
-        New to Vefiri?
-        @if ($context === 'page')
-            <a href="{{ route('register') }}" class="font-semibold text-brand-600 transition hover:text-brand-700">Create an account</a>
-        @else
-            <button type="button" data-auth-tab="register" class="font-semibold text-brand-600 transition hover:text-brand-700">Create an account</button>
-        @endif
-    </p>
+    @if ($showRegisterLink)
+        <p class="text-center text-xs text-muted">
+            New to Vefiri?
+            @if ($context === 'page')
+                <a href="{{ $registerUrl }}" class="font-semibold text-brand-600 transition hover:text-brand-700">Create an account</a>
+            @else
+                <button type="button" data-auth-tab="register" class="font-semibold text-brand-600 transition hover:text-brand-700">Create an account</button>
+            @endif
+        </p>
+    @endif
 </form>
